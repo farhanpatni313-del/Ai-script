@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Script Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--card:#13131a;--border:#1e1e2e;--accent:#ff3c5f;--accent2:#ffb830;--text:#f0f0f5;--muted:#6b6b80}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;padding:20px 16px 60px}
+.badge{display:inline-block;background:linear-gradient(135deg,#ff3c5f,#ffb830);color:#000;font-size:11px;font-weight:700;padding:4px 14px;border-radius:100px;margin-bottom:12px}
+h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:6px}
+h1 span{background:linear-gradient(90deg,#ff3c5f,#ffb830);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:#6b6b80;font-size:14px;margin-bottom:24px}
+.card{background:#13131a;border:1px solid #1e1e2e;border-radius:16px;padding:18px;margin-bottom:12px}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:1px;color:#6b6b80;margin-bottom:8px;text-transform:uppercase}
+textarea,select{width:100%;background:#0a0a0f;border:1.5px solid #1e1e2e;border-radius:10px;color:#f0f0f5;font-size:14px;padding:10px 12px;outline:none;font-family:'DM Sans',sans-serif;box-sizing:border-box}
+textarea{resize:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:6px 14px;border-radius:100px;border:1.5px solid #1e1e2e;background:transparent;color:#6b6b80;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.chip.on{background:#ff3c5f;border-color:#ff3c5f;color:#fff}
+.btn{width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#ff3c5f,#ff6b35);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:16px}
+.btn:disabled{opacity:0.6}
+.out{background:#13131a;border:1px solid #1e1e2e;border-radius:16px;overflow:hidden;margin-bottom:12px;display:none}
+.out.show{display:block}
+.outh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #1e1e2e}
+.outb{padding:14px 16px;font-size:14px;line-height:1.75;color:#d8d8e8;white-space:pre-wrap}
+.cpb{background:rgba(255,255,255,0.06);border:1px solid #1e1e2e;border-radius:8px;color:#6b6b80;font-size:12px;padding:4px 12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+</style>
+</head>
+<body>
+<div style="text-align:center;margin-bottom:24px">
+<div class="badge">🤖 AI POWERED TOOL</div>
+<h1>YouTube & Reels<br><span>Script Generator</span></h1>
+<p class="sub">Topic daalo — viral script ready ⚡</p>
+</div>
+<div class="card">
+<label>📌 Video Topic Likho</label>
+<textarea id="topic" rows="3" placeholder="e.g. Top 5 AI tools 2026 ke liye..."></textarea>
+<div class="row">
+<div><label>🎬 Platform</label>
+<select id="plat"><option value="YouTube Shorts">YouTube Shorts</option><option value="Instagram Reels">Instagram Reels</option></select></div>
+<div><label>🌐 Language</label>
+<select id="lang"><option value="Roman Urdu">Urdu</option><option value="English">English</option><option value="Hinglish">Hinglish</option></select></div>
+</div>
+<label>🎭 Tone</label>
+<div class="chips">
+<button class="chip on" onclick="setTone(this,'Viral')">🔥 Viral</button>
+<button class="chip" onclick="setTone(this,'Funny')">😄 Funny</button>
+<button class="chip" onclick="setTone(this,'Informative')">📚 Info</button>
+<button class="chip" onclick="setTone(this,'Shocking')">😱 Shocking</button>
+<button class="chip" onclick="setTone(this,'Motivational')">💪 Motivational</button>
+</div>
+</div>
+<button class="btn" id="btn" onclick="gen()">✨ Generate Script</button>
+<div class="out" id="o1"><div class="outh"><span style="color:#ff3c5f;font-size:13px;font-weight:700">🪝 VIRAL HOOK</span><button class="cpb" onclick="cp('t1',this)">Copy</button></div><div class="outb" id="t1"></div></div>
+<div class="out" id="o2"><div class="outh"><span style="color:#ffb830;font-size:13px;font-weight:700">📝 MAIN SCRIPT</span><button class="cpb" onclick="cp('t2',this)">Copy</button></div><div class="outb" id="t2"></div></div>
+<div class="out" id="o3"><div class="outh"><span style="color:#7c6fff;font-size:13px;font-weight:700">🎯 CALL TO ACTION</span><button class="cpb" onclick="cp('t3',this)">Copy</button></div><div class="outb" id="t3"></div></div>
+<div class="out" id="o4"><div class="outh"><span style="color:#30cfb0;font-size:13px;font-weight:700"># HASHTAGS</span><button class="cpb" onclick="cp('t4',this)">Copy</button></div><div class="outb" id="t4"></div></div>
+<script>
+let tone='Viral';
+function setTone(el,t){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');tone=t}
+async function gen(){
+const topic=document.getElementById('topic').value.trim();
+if(!topic)return;
+const btn=document.getElementById('btn');
+btn.disabled=true;btn.textContent='⏳ Generating...';
+['o1','o2','o3','o4'].forEach(id=>document.getElementById(id).classList.remove('show'));
+const plat=document.getElementById('plat').value;
+const lang=document.getElementById('lang').value;
+const prompt=`You are a viral social media script writer. Topic: ${topic}, Platform: ${plat}, Language: ${lang}, Tone: ${tone}. Return ONLY valid JSON with keys: hook, script, cta, hashtags. No markdown. Write in ${lang}.`;
+try{
+const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
+const d=await r.json();
+const txt=d.content.map(i=>i.text||'').join('');
+const m=txt.match(/\{[\s\S]*\}/);
+if(!m)throw new Error('no json');
+const res=JSON.parse(m[0]);
+document.getElementById('t1').textContent=res.hook;
+document.getElementById('t2').textContent=res.script;
+document.getElementById('t3').textContent=res.cta;
+document.getElementById('t4').textContent=res.hashtags;
+['o1','o2','o3','o4'].forEach(id=>document.getElementById(id).classList.add('show'));
+}catch(e){alert('Error! Dobara try karo.');}
+finally{btn.disabled=false;btn.textContent='✨ Generate Script';}
+}
+function cp(id,btn){navigator.clipboard.writeText(document.getElementById(id).textContent);btn.textContent='✅ Done!';setTimeout(()=>btn.textContent='Copy',2000);}
+</script>
+</body>
+</html>
